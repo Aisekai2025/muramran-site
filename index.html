@@ -535,6 +535,127 @@
                 </div>
             </div>
         </section>
+<!-- ▼ 今日のムラムランおみくじ セクション開始 ▼ -->
+<section id="muramran-omikuji" style="max-width: 600px; margin: 40px auto; padding: 24px; background: #1a1a2e; color: #ffffff; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); text-align: center; font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;">
+  
+  <h2 style="font-size: 1.5rem; margin-bottom: 8px; color: #ffd700;">🎴 今日のムラムランおみくじ</h2>
+  <p style="font-size: 0.9rem; color: #cccccc; margin-bottom: 20px;">『思春期戦士ムラムラン CARTA♥』の48枚から、今日のあなたの運命の1枚を引こう！</p>
+
+  <!-- おみくじを引くボタン -->
+  <button id="draw-btn" onclick="drawMuramranCard()" style="background: linear-gradient(135deg, #ff416c, #ff4b2b); color: white; border: none; padding: 14px 32px; font-size: 1.1rem; font-weight: bold; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 15px rgba(255, 75, 43, 0.4); transition: transform 0.2s;">
+    ✨ 運命の1枚を引く！
+  </button>
+
+  <!-- 結果表示エリア（初期状態は非表示） -->
+  <div id="omikuji-result" style="display: none; margin-top: 24px; padding-top: 20px; border-top: 1px dashed #444;">
+    
+    <div style="display: inline-block; background: #ffd700; color: #1a1a2e; font-weight: bold; padding: 4px 16px; border-radius: 20px; font-size: 0.9rem; margin-bottom: 12px;" id="card-fortune">
+      大吉
+    </div>
+
+    <!-- 絵札画像表示枠 -->
+    <div style="margin: 12px auto; max-width: 260px; background: #fff; padding: 8px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.4);">
+      <img id="card-image" src="" alt="ムラムランかるた絵札" style="width: 100%; height: auto; border-radius: 8px; display: block;">
+    </div>
+
+    <!-- 読み札テキスト -->
+    <p id="card-yomi" style="font-size: 1.2rem; font-weight: bold; margin: 16px 0 8px; letter-spacing: 0.05em; color: #ffeb3b;"></p>
+    
+    <!-- 今日のアドバイス -->
+    <p id="card-advice" style="font-size: 0.95rem; line-height: 1.6; color: #e0e0e0; background: rgba(255,255,255,0.08); padding: 12px; border-radius: 8px; margin-bottom: 20px;"></p>
+
+    <!-- SNSシェアボタン群 -->
+    <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+      <a id="share-bsky" href="#" target="_blank" rel="noopener noreferrer" style="background: #0285ff; color: white; text-decoration: none; padding: 10px 18px; border-radius: 8px; font-size: 0.9rem; font-weight: bold;">
+        🦋 Blueskyで結果をシェア
+      </a>
+      <a id="share-x" href="#" target="_blank" rel="noopener noreferrer" style="background: #000000; color: white; text-decoration: none; padding: 10px 18px; border-radius: 8px; font-size: 0.9rem; font-weight: bold; border: 1px solid #444;">
+        𝕏 で結果をシェア
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  // 全48枚のデータリスト（画像は GitHub Pages 内の images/carta/ フォルダに置く想定）
+  const muramranCards = [
+    { kana: "あ", img: "images/carta/a.png", yomi: "あだゔすは きょうもうちゅうを わーぷちゅう", fortune: "ワープ吉", advice: "思い切った行動が吉！新しい場所へ飛び込むと意外な発見があるかも。" },
+    { kana: "い", img: "images/carta/i.png", yomi: "いじけても たちなおったよ けっかさん", fortune: "逆転吉", advice: "落ち込むことがあっても大丈夫！すぐに立ち直って最高の笑顔になれます。" },
+    { kana: "う", img: "images/carta/u.png", yomi: "うめよさん ばいくのぎじゅつ おそるべし", fortune: "職人吉", advice: "こだわりを貫くことで道が開ける日。好きなことに全力投球しよう！" },
+    { kana: "え", img: "images/carta/e.png", yomi: "えろすさん いきるちからと じょうねつだ", fortune: "情熱大吉", advice: "エネルギー全開の1日！あなたの熱い想いが周囲の人を動かします。" },
+    { kana: "お", img: "images/carta/o.png", yomi: "おさえがね きかないあのこ るーじゅさん", fortune: "突破吉", advice: "迷ったらGO！抑えきれない衝動が最高のクリエイティブを生みます。" },
+    { kana: "か", img: "images/carta/ka.png", yomi: "かみのけを まかせてあんしん まつさんち", fortune: "安心吉", advice: "身だしなみを整えると運気アップ！信頼できる人に相談するのも◎。" },
+    { kana: "き", img: "images/carta/ki.png", yomi: "きんだんの やみのちからだ えなじーちゃーじ", fortune: "覚醒吉", advice: "秘めた力が目覚める予感！？ただしエネルギーの使いすぎには注意。" },
+    { kana: "く", img: "images/carta/ku.png", yomi: "くだものは まかせておくれ たけさんに", fortune: "健康吉", advice: "美味しいものを食べてリフレッシュ！ビタミン補給で運気上昇。" },
+    { kana: "け", img: "images/carta/ke.png", yomi: "けいやくしょ むしゃむしゃするよ たしなみさん", fortune: "マイペース吉", advice: "細かいルールに縛られすぎず、柔軟な発想で乗り切りましょう。" },
+    { kana: "こ", img: "images/carta/ko.png", yomi: "こみさんは こころにはりせん かまえてる", fortune: "ツッコミ吉", advice: "周囲のボケに鋭くツッコミを入れると場が和みます。笑い声が幸運の鍵！" },
+    { kana: "さ", img: "images/carta/sa.png", yomi: "さかうらみ やめてかわいい しゃどーさん", fortune: "素直吉", advice: "意地を張らずに素直になると、思わぬ味方が現れる日です。" },
+    { kana: "し", img: "images/carta/shi.png", yomi: "しろくまに にてるおおきな ぽーらぞく", fortune: "冷静吉", advice: "大きな視野で物事を見よう。冷静な判断がチームを救います。" },
+    { kana: "す", img: "images/carta/su.png", yomi: "すこしずつ とけてうれしい だけよさん", fortune: "雪解け吉", advice: "緊張や不安が少しずつ和らぐ日。焦らずゆっくり進めば大丈夫。" },
+    { kana: "せ", img: "images/carta/se.png", yomi: "せんそうの いさんをせおう りじゅんさん", fortune: "重厚吉", advice: "過去の経験が活きる場面が到来。自信を持って決断を下そう。" },
+    { kana: "そ", img: "images/carta/so.png", yomi: "そのこころ じょうねつですと めすぎさん", fortune: "洞察吉", advice: "相手の本質を見抜く力が冴えています。熱いハートを大切に！" },
+    { kana: "た", img: "images/carta/ta.png", yomi: "たのんだよ さっそうとさる ますたさん", fortune: "軽快吉", advice: "フットワーク軽く動ける日！やるべきことを済ませたら颯爽と休息を。" },
+    { kana: "ち", img: "images/carta/chi.png", yomi: "ちょうかんを くばるあのこは ごーるどさん", fortune: "幸運大吉", advice: "うっかりミスさえも幸運に変わるミラクルな日！明るく笑顔で過ごそう。" },
+    { kana: "つ", img: "images/carta/tsu.png", yomi: "つまづきを ちゃんすにかえる べんきょうかい", fortune: "成長吉", advice: "失敗は成功の元！今日の学びが未来の大きな武器になります。" },
+    { kana: "て", img: "images/carta/te.png", yomi: "てさきがね きようでかわいい ふぇあーぞく", fortune: "器用吉", advice: "ものづくりや作業が捗る日！丁寧な仕事ぶりが高く評価されます。" },
+    { kana: "と", img: "images/carta/to.png", yomi: "とこなつの へいわなほしだよ ふぇあすたー", fortune: "平和大吉", advice: "穏やかで楽しい1日になりそう！好きなことをしてリラックスしよう。" },
+    { kana: "な", img: "images/carta/na.png", yomi: "なぞめいた めのおくひかる するよさん", fortune: "真理吉", advice: "直感が冴えわたる日！物事の裏側にある真実に気づけるかも。" },
+    { kana: "に", img: "images/carta/ni.png", yomi: "にくしみと いかりでめざめる たなとすさん", fortune: "変身トリガー吉", advice: "イライラしたら変身のチャンス！？怒りをポジティブな行動力に変えよう！" },
+    { kana: "ぬ", img: "images/carta/nu.png", yomi: "ぬけめなく ねらっているよ あだゔさん", fortune: "チャンス吉", advice: "好機到来！周囲をよく観察して、ここぞという場面で動こう。" },
+    { kana: "ね", img: "images/carta/ne.png", yomi: "ねこみたい しゃてぃあせいじん かわいいな", fortune: "癒やし大吉", advice: "猫のように気ままに過ごすのが吉。知的好奇心の赴くままに楽しもう！" },
+    { kana: "の", img: "images/carta/no.png", yomi: "のをこえて やまをこえたら してんあり", fortune: "飛躍吉", advice: "視点を変えることで一気に視界が開けます。一歩引いて全体を眺めてみよう。" },
+    { kana: "は", img: "images/carta/ha.png", yomi: "はるさんは うめよとなかよし ずっともよ", fortune: "友情大吉", advice: "大切な友人や仲間との絆が深まる日。感謝の言葉を伝えてみよう！" },
+    { kana: "ひ", img: "images/carta/hi.png", yomi: "ひゅーみろよ あのこかわいい みすぎさん", fortune: "注目吉", advice: "あなたの魅力が輝く日！好きなファッションやスタイルで出かけよう。" },
+    { kana: "ふ", img: "images/carta/fu.png", yomi: "ふぁんですと つめよられちゃう あおいわなすさん", fortune: "人気吉", advice: "あなたの頑張りを見ている人が必ずいます。誠実な対応が吉！" },
+    { kana: "へ", img: "images/carta/he.png", yomi: "へんしんの せりふがながい きいねしいたけさん", fortune: "こだわり吉", advice: "自分のスタイルや決めゼリフを大切に！長話も今日は楽しく盛り上がります。" },
+    { kana: "ほ", img: "images/carta/ho.png", yomi: "ほうこくは ぼくにまかせて こころえさん", fortune: "信頼吉", advice: "連絡・報告を丁寧に行うと評価アップ！縁の下の力持ちとして活躍できます。" },
+    { kana: "ま", img: "images/carta/ma.png", yomi: "またたびで はじけるいけぼ はくしきさん", fortune: "フィーバー吉", advice: "テンションが最高潮に！好きな音楽や動画で思いっきり盛り上がろう。" },
+    { kana: "み", img: "images/carta/mi.png", yomi: "みらいまで みんなでつなぐ なかまたち", fortune: "団結大吉", advice: "協力することで大きな壁を乗り越えられる日。チームワークを大切に！" },
+    { kana: "む", img: "images/carta/mu.png", yomi: "むらむらと つどってくらす すたーぞく", fortune: "楽観大吉", advice: "「たーのしい！」が一番！細かいことは気にせず笑顔で過ごせば運気上昇。" },
+    { kana: "め", img: "images/carta/me.png", yomi: "めがねがね にあうかわいい ぐらーすさん", fortune: "知性吉", advice: "読書や調べ物に最適な日。新しい知識があなたの世界を広げてくれます。" },
+    { kana: "も", img: "images/carta/mo.png", yomi: "もんだいに きちんとむきあう こころすなおさん", fortune: "誠実吉", advice: "課題に真っ直ぐ向き合うことでスッキリ解決！誠実な姿勢が幸運を呼びます。" },
+    { kana: "や", img: "images/carta/ya.png", yomi: "やばそうさんは はんせいできる すてきなこ", fortune: "前進吉", advice: "昨日の自分より一歩前進！素直な反省が次の大きな成功に繋がります。" },
+    { kana: "ゐ", img: "images/carta/wi.png", yomi: "ゐちごがね いめーじからーの あかいいちごさん", fortune: "恋愛・ときめき吉", advice: "ワクワクする出来事の予感！赤いアイテムを身につけるとさらに運気アップ。" },
+    { kana: "ゆ", img: "images/carta/yu.png", yomi: "ゆるせない りゆうがじこちゅう つらぬきたいこさん", fortune: "信念吉", advice: "自分の信念を貫く強さが光る日。カレーを食べるとさらにパワー全開！" },
+    { kana: "ゑ", img: "images/carta/we.png", yomi: "ゑがおをね そっとたたえる しろきさといもさん", fortune: "包容吉", advice: "優しい笑顔が周囲に安心感を与えます。温かい飲み物でホッと一息つこう。" },
+    { kana: "よ", img: "images/carta/yo.png", yomi: "よろしくね おやさいだいすき えむけーじーふぁいぶ", fortune: "フレッシュ大吉", advice: "新鮮な気持ちでスタートを切れる日！野菜をしっかり食べて元気チャージ！" },
+    { kana: "ら", img: "images/carta/ra.png", yomi: "らいぶせいこう みんなおうえん ありがとう", fortune: "達成大吉", advice: "これまでの努力が実を結ぶ最高の1日！周囲への感謝を忘れずに。" },
+    { kana: "り", img: "images/carta/ri.png", yomi: "りこさんの せおうみらいは どくぜんけ", fortune: "責任感吉", advice: "大きな役割を任されるかも？あなたならきっとやり遂げられます！" },
+    { kana: "る", img: "images/carta/ru.png", yomi: "るみさんは いつもえがおの おねえさん", fortune: "守護吉", advice: "困ったときは誰かが助けてくれます。穏やかな心で周囲を見守ろう。" },
+    { kana: "れ", img: "images/carta/re.png", yomi: "れんけいで ほしぼしまもる へるぱんと", fortune: "調和大吉", advice: "異なる意見や個性が噛み合って最高の成果が出る日！連携を意識しよう。" },
+    { kana: "ろ", img: "images/carta/ro.png", yomi: "ろうどうきじゅん くらいまもれよ まねーじゃー", fortune: "休息必須吉", advice: "頑張りすぎに注意！今日は定時で切り上げてしっかり休むのが一番の開運法。" },
+    { kana: "わ", img: "images/carta/wa.png", yomi: "わがみちを ゆくぞわれらの うぇーゔさん", fortune: "無双大吉", advice: "誰が何と言おうと我が道を行こう！圧倒的な行動力で道を切り開けます。" },
+    { kana: "を", img: "images/carta/wo.png", yomi: "をとこまえ びしっときめる みどりのきゅうりさん", fortune: "クール吉", advice: "クールな決断が冴える日！ビシッと決めて周囲の信頼を勝ち取ろう。" },
+    { kana: "ん", img: "images/carta/n.png", yomi: "んがみっつ ししゅんきせんし むらむらん", fortune: "超・大吉", advice: "おめでとうございます！『ん』が3つの大当たり！最高の1年になります！" }
+  ];
+
+  function drawMuramranCard() {
+    // ランダムに1枚選択
+    const randomIndex = Math.floor(Math.random() * muramranCards.length);
+    const selected = muramranCards[randomIndex];
+
+    // DOM要素に反映
+    document.getElementById("card-fortune").textContent = "【" + selected.kana + "】 " + selected.fortune;
+    document.getElementById("card-image").src = selected.img;
+    document.getElementById("card-image").alt = "ムラムランかるた「" + selected.kana + "」";
+    document.getElementById("card-yomi").textContent = "「" + selected.yomi + "」";
+    document.getElementById("card-advice").textContent = selected.advice;
+
+    // 結果エリアを表示
+    const resultBox = document.getElementById("omikuji-result");
+resultBox.style.display = "block";
+document.getElementById("draw-btn").textContent = "🔄 もう一度引く";
+// SNSシェア用テキストの生成
+    const siteUrl = "https://github.io";
+    const shareText = "今日のムラムランおみくじは【" + selected.kana + "：" + selected.fortune + "】でした！\n「" + selected.yomi + "」\n\n▼あなたも運試し！\n" + siteUrl + "\n#思春期戦士ムラムラン #ムラムランかるた";
+    const encodedText = encodeURIComponent(shareText);
+
+    // Bluesky & X シェアリンク更新
+    document.getElementById("share-bsky").href = "https://bsky.app" + encodedText;
+    document.getElementById("share-x").href = "https://twitter.com" + encodedText;
+  }
+</script>
 
         <!-- 最新エピソード -->
 <section id="latest">
