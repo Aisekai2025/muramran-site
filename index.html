@@ -647,13 +647,15 @@
 resultBox.style.display = "block";
 document.getElementById("draw-btn").textContent = "🔄 もう一度引く";
 // SNSシェア用テキストの生成
-    const siteUrl = "https://aisekai2025.github.io/muramran-site/";
+    const siteUrl = "https://aisekai2025.github.io" + "/muramran-site/";
     const shareText = "今日のムラムランおみくじは【" + selected.kana + "：" + selected.fortune + "】でした！\n「" + selected.yomi + "」\n\n▼あなたも運試し！\n" + siteUrl + "\n#思春期戦士ムラムラン #ムラムランかるた";
     const encodedText = encodeURIComponent(shareText);
 
     // Bluesky & X シェアリンク更新
-    document.getElementById("share-bsky").href = "https://bsky.app" + encodedText;
-    document.getElementById("share-x").href = "https://twitter.com" + encodedText;
+    const bskyBase = "https://bsky.app" + "/intent/compose?text=";
+    const xBase = "https://twitter.com" + "/intent/tweet?text=";
+    document.getElementById("share-bsky").href = bskyBase + encodedText;
+    document.getElementById("share-x").href = xBase + encodedText;
   }
 </script>
 
